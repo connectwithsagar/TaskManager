@@ -1,0 +1,45 @@
+name: TaskManager verification
+on:
+  pull_request:
+  push:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: task_test
+          POSTGRES_USER: task_test
+          POSTGRES_PASSWORD: ci-disposable-password
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U task_test -d task_test"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    defaults:
+      run:
+        working-directory: taskmanager/taskmanager-backend
+    env:
+      DB_URL: jdbc:postgresql://localhost:5432/task_test
+      DB_USER: task_test
+      DB_PASSWORD: ci-disposable-password
+      DB_SCHEMA_MODE: create-drop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: taskmanager/taskmanager-backend/pom.xml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate disposable signing key
+        run: echo "JWT_SECRET=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+      - run: node --test tests/board-utils.test.cjs
+      - run: bash ./mvnw -B verify

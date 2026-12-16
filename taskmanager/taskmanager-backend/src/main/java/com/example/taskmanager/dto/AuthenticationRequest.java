@@ -1,12 +1,7 @@
 package com.example.taskmanager.dto;
 
-public class AuthenticationRequest {
-    private String username;
-    private String password;
-
-    public String getUsername() { return username; }
-    public void setUsername(String username) { this.username = username; }
-
-    public String getPassword() { return password; }
-    public void setPassword(String password) { this.password = password; }
-}
+import jakarta.validation.constraints.*;
+public record AuthenticationRequest(
+    @NotBlank @Size(max=100) String username,
+    @NotBlank @Size(max=72) String password
+) {}

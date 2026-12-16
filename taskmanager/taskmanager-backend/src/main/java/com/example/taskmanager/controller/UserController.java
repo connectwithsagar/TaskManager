@@ -1,25 +1,24 @@
 package com.example.taskmanager.controller;
 
+import com.example.taskmanager.dto.RegistrationRequest;
 import com.example.taskmanager.model.User;
 import com.example.taskmanager.service.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
+import jakarta.validation.Valid;
+import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
 public class UserController {
+    private final UserService users;
+    public UserController(UserService users) { this.users = users; }
 
-    @Autowired
-    private UserService userService;
+    public record RegisteredUser(long id, String username) {}
 
     @PostMapping("/register")
-    public ResponseEntity<?> registerUser(@RequestBody User user) {
-        try {
-            User savedUser = userService.registerUser(user);
-            return ResponseEntity.ok(savedUser);
-        } catch (RuntimeException ex) {
-            return ResponseEntity.badRequest().body(ex.getMessage());
-        }
+    public ResponseEntity<RegisteredUser> register(@Valid @RequestBody RegistrationRequest request) {
+        User user = users.registerUser(new User(request.username().trim(), request.email().trim(),
+                request.password(), com.example.taskmanager.model.Role.ROLE_USER));
+        return ResponseEntity.status(HttpStatus.CREATED).body(new RegisteredUser(user.getId(), user.getUsername()));
     }
 }

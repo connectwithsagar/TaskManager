@@ -1,144 +1,107 @@
+# TaskFlow — Task Manager
 
-# Task Manager Application
+A full-stack task board backed by Java, Spring Boot and PostgreSQL. Create and prioritize tasks, track deadlines, search by text, and share individual tasks with other registered users.
 
-[![Java](https://img.shields.io/badge/Java-17-blue)](https://www.oracle.com/java/)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.1.0-green)](https://spring.io/projects/spring-boot)
-[![MySQL](https://img.shields.io/badge/MySQL-8.0-orange)](https://www.mysql.com/)
-[![License](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE)
-
-## Overview
-
-Task Manager is a backend application built with **Java** and **Spring Boot** that allows users to manage tasks efficiently through a RESTful API. The application uses **MySQL** for persistence and **JPA/Hibernate** for database interaction, ensuring optimized queries and data integrity. The project follows the **MVC architecture**, providing modularity, scalability, and maintainability.
+The frontend is served by Spring Boot itself, so no separate development server or CORS configuration is required.
 
 ## Features
 
-- Complete CRUD operations for tasks: Create, Read, Update, Delete
-- JWT-based authentication for secure endpoints
-- Database integration with MySQL using JPA/Hibernate
-- Structured with MVC architecture for clean code and maintainability
-- RESTful API design for seamless integration
+- Responsive task board with To do, In progress and Completed columns.
+- User registration and JWT-based sign-in; authenticated users can only read owned or explicitly shared tasks.
+- Owners can create, edit, delete and share their tasks. Collaborators have read-only access. No privileged admin dashboard is claimed.
+- Search, priority filters, ownership views and overdue counts.
+- Validated request DTOs, safe registration responses and consistent JSON errors.
+- PostgreSQL persistence using Spring Data JPA, with the existing task and user schema retained.
 
-## Technologies Used
+## Architecture
 
-- **Java 17**
-- **Spring Boot 3**
-- **MySQL 8**
-- **JPA/Hibernate**
-- **JWT Authentication**
-- **Maven** for build and dependency management
+```mermaid
+flowchart LR
+  U[Browser workspace] -->|Same-origin REST + bearer JWT| S[Spring Security]
+  S --> C[Controllers / validated DTOs]
+  C --> B[Task and user services]
+  B --> R[Spring Data JPA]
+  R --> P[(PostgreSQL)]
+```
 
-## Getting Started
+## Local setup
 
-### Prerequisites
-
-- Java JDK 17 or higher
-- MySQL database
-- Maven installed
-
-### Installation
-
-1. **Clone the repository**
+Java 17 and PostgreSQL are required. The included Maven wrapper downloads Maven on first use.
 
 ```bash
 git clone https://github.com/connectwithsagar/TaskManager.git
-cd TaskManager/taskmanager
+cd TaskManager/taskmanager/taskmanager-backend
 ```
 
-2. **Configure the database**
+Create a fresh PostgreSQL database and a restricted database account. Set the following environment variables in the shell or IDE run configuration (the app does not automatically load a .env file).
 
-- Create a new MySQL database.
-- Update `src/main/resources/application.properties`:
+| Variable | Example / purpose |
+| --- | --- |
+| DB_URL | jdbc:postgresql://localhost:5432/task_db |
+| DB_USER | Your dedicated database user |
+| DB_PASSWORD | Your database password |
+| JWT_SECRET | Base64-encoded random signing key, at least 32 decoded bytes |
+| JWT_EXPIRATION_MS | 3600000 by default (1 hour) |
+| DB_SCHEMA_MODE | update for local development; review migrations before production |
+| BIND_ADDRESS | 127.0.0.1 by default; set 0.0.0.0 only when needed for hosting |
+| PORT | 8080 by default |
 
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/your_database_name
-spring.datasource.username=your_username
-spring.datasource.password=your_password
-```
+Generate a **new** signing key locally using `openssl rand -base64 32`. On Windows PowerShell you can use `[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))` in PowerShell 7. Keep the result private; configure secrets in the hosting dashboard instead of the repository.
 
-3. **Build and run the application**
+Linux/macOS:
 
 ```bash
-mvn clean install
-mvn spring-boot:run
+bash ./mvnw spring-boot:run
 ```
 
-The application will run at [http://localhost:8080](http://localhost:8080).
+Windows:
 
-## API Endpoints
+```powershell
+.\mvnw.cmd spring-boot:run
+```
 
-| Method | Endpoint          | Description            |
-|--------|-----------------|-----------------------|
-| GET    | /api/tasks       | Get all tasks          |
-| POST   | /api/tasks       | Create a new task      |
-| GET    | /api/tasks/{id}  | Get task by ID         |
-| PUT    | /api/tasks/{id}  | Update task by ID      |
-| DELETE | /api/tasks/{id}  | Delete task by ID      |
+Open http://localhost:8080, register, and create your first task. Registration requires a 3–32 character username and a password of at least 12 characters, within BCrypt's 72-byte limit.
 
-## Authentication
+## REST API
 
-Endpoints are secured with JWT tokens:
+| Method | Route | Access |
+| --- | --- | --- |
+| POST | /api/auth/register | Public; returns id and username only |
+| POST | /api/auth/login | Public; returns signed token |
+| GET | /api/tasks | Authenticated; owned and shared tasks |
+| GET | /api/tasks/{id} | Owner or collaborator |
+| POST | /api/tasks | Authenticated; caller becomes owner |
+| PUT | /api/tasks/{id} | Owner |
+| DELETE | /api/tasks/{id} | Owner |
+| PUT | /api/tasks/{id}/collaborators/{username} | Owner |
 
-1. **Login**: POST `/api/auth/login` with username and password.
-2. **Receive Token**: Get JWT token upon successful authentication.
-3. **Access Protected Routes**: Include `Authorization: Bearer <token>` in request headers.
-
-## Testing APIs with Postman
-
-### 1. Get All Tasks
-
-- **Method**: GET
-- **URL**: `http://localhost:8080/api/tasks`
-- **Headers**: 
-  - Authorization: `Bearer <your_token>`
-
-### 2. Create a New Task
-
-- **Method**: POST
-- **URL**: `http://localhost:8080/api/tasks`
-- **Headers**: 
-  - Content-Type: application/json
-  - Authorization: `Bearer <your_token>`
-- **Body (raw JSON)**:
+Send an `Authorization: Bearer <token>` header for task requests. Task body:
 
 ```json
 {
-  "title": "Complete README",
-  "description": "Write full README.md for GitHub",
-  "status": "PENDING"
+  "title": "Review project",
+  "description": "Prepare the next release",
+  "priority": "MEDIUM",
+  "status": "PENDING",
+  "dueDate": "2027-01-15"
 }
 ```
 
-### 3. Get Task by ID
+Priority is LOW, MEDIUM or HIGH. Status is PENDING, IN_PROGRESS or COMPLETED. Date is optional. Titles are limited to 200 characters and descriptions to 255.
 
-- **Method**: GET
-- **URL**: `http://localhost:8080/api/tasks/1`
-- **Headers**: 
-  - Authorization: `Bearer <your_token>`
+## Verification
 
-### 4. Update Task
-
-- **Method**: PUT
-- **URL**: `http://localhost:8080/api/tasks/1`
-- **Headers**: 
-  - Content-Type: application/json
-  - Authorization: `Bearer <your_token>`
-- **Body (raw JSON)**:
-
-```json
-{
-  "title": "Complete README",
-  "description": "Update README.md content",
-  "status": "COMPLETED"
-}
+```bash
+node --test tests/board-utils.test.cjs
+bash ./mvnw verify
 ```
 
-### 5. Delete Task
+The six frontend logic tests passed locally. Five backend integration tests use a real PostgreSQL test database and cover registration responses, unauthenticated or malformed requests, task isolation, collaborator access, owner deletion and malicious payload fields. The GitHub Actions workflow uses a disposable PostgreSQL service and a generated test signing key. **Do not run the integration tests against a real user database.** A local Spring Boot compile and live browser/API test remain pending.
 
-- **Method**: DELETE
-- **URL**: `http://localhost:8080/api/tasks/1`
-- **Headers**: 
-  - Authorization: `Bearer <your_token>`
+## Security and deployment notes
 
-## License
+The old application properties committed a database password and JWT signing secret. Removing those values from the new configuration does not remove them from Git history. Treat the old values as compromised, rotate them, invalidate old tokens, and review whether historical commits need cleanup. Never reuse the previous secret.
 
-This project is licensed under the **MIT License**.
+JWTs are kept in browser session storage for this demonstration; script injection could still expose them. The frontend uses text-safe DOM rendering and a same-origin content security policy. Browser logout removes the local token; it cannot revoke an already copied token before expiry. For public production use add TLS, rate limiting, monitoring, token revocation/session management and reviewed database migrations. Sharing currently grants read-only access and has no removal UI.
+
+No database records have been modified by the repository edit. The previous admin page was an unverified shell and now links to the shared workspace. No live deployment has been performed.
