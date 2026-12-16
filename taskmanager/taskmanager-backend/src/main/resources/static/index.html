@@ -1,179 +1,56 @@
-<!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<!doctype html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TaskManager - Organize Your Work</title>
-    
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
-    
-    <!-- Font Awesome -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    
-    <!-- Custom CSS -->
-    <link href="styles/main.css" rel="stylesheet">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TaskFlow — Personal workspace</title>
+  <link rel="stylesheet" href="/styles/main.css">
+  <script src="/scripts/board-utils.js" defer></script>
+  <script src="/scripts/workspace.js" defer></script>
 </head>
 <body>
-    <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-        <div class="container">
-            <a class="navbar-brand" href="index.html">
-                <i class="fas fa-tasks me-2"></i>TaskManager
-            </a>
-            
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="index.html">Home</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="login.html">Login</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="register.html">Register</a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </nav>
-
-    <!-- Hero Section -->
-    <section class="hero-section">
-        <div class="container">
-            <div class="row justify-content-center">
-                <div class="col-lg-8 text-center">
-                    <h1 class="display-4 fw-bold mb-4">
-                        Welcome to TaskManager
-                    </h1>
-                    <p class="lead mb-4">
-                        Organize your tasks, collaborate with your team, and boost your productivity with our powerful task management platform.
-                    </p>
-                    <div class="hero-buttons">
-                        <a href="register.html" class="btn btn-light btn-lg me-3">
-                            <i class="fas fa-user-plus me-2"></i>Get Started
-                        </a>
-                        <a href="login.html" class="btn btn-outline-light btn-lg">
-                            <i class="fas fa-sign-in-alt me-2"></i>Sign In
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
+  <main id="auth" class="auth-shell">
+    <section class="auth-intro"><div class="brand"><span class="logo">T</span> TaskFlow</div>
+      <h1>Make progress.<br>One task at a time.</h1>
+      <p>Plan work, track deadlines, and share tasks with the people who need them.</p>
+      <div class="intro-preview" aria-hidden="true">
+        <span class="preview-line"></span><span class="preview-line short"></span>
+        <div class="preview-columns"><div><i></i><i></i></div><div><i></i></div><div><i></i><i></i></div></div>
+      </div>
     </section>
-
-    <!-- Features Section -->
-    <section class="py-5">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-12 text-center mb-5">
-                    <h2 class="display-5 fw-bold">Why Choose TaskManager?</h2>
-                    <p class="lead text-muted">Powerful features to streamline your workflow</p>
-                </div>
-            </div>
-            
-            <div class="row g-4">
-                <div class="col-md-4">
-                    <div class="card h-100 text-center border-0 shadow-sm">
-                        <div class="card-body p-4">
-                            <div class="mb-3">
-                                <i class="fas fa-tasks fa-3x text-primary"></i>
-                            </div>
-                            <h5 class="card-title">Task Management</h5>
-                            <p class="card-text">Create, organize, and track your tasks with priorities, due dates, and status updates.</p>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="col-md-4">
-                    <div class="card h-100 text-center border-0 shadow-sm">
-                        <div class="card-body p-4">
-                            <div class="mb-3">
-                                <i class="fas fa-users fa-3x text-success"></i>
-                            </div>
-                            <h5 class="card-title">Team Collaboration</h5>
-                            <p class="card-text">Assign tasks to team members and collaborate effectively on projects.</p>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="col-md-4">
-                    <div class="card h-100 text-center border-0 shadow-sm">
-                        <div class="card-body p-4">
-                            <div class="mb-3">
-                                <i class="fas fa-chart-line fa-3x text-info"></i>
-                            </div>
-                            <h5 class="card-title">Progress Tracking</h5>
-                            <p class="card-text">Monitor your progress with detailed analytics and productivity insights.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <section class="auth-panel">
+      <div class="auth-form"><h2 id="auth-title">Sign in</h2><p id="auth-copy">Continue to your task workspace.</p>
+      <form id="auth-form">
+        <label>Username<input id="username" name="username" autocomplete="username" required maxlength="32"></label>
+        <label id="email-label" hidden>Email<input id="email" name="email" type="email" autocomplete="email" maxlength="254"></label>
+        <label>Password<input id="password" name="password" type="password" autocomplete="current-password" required maxlength="72"></label>
+        <button class="primary" id="auth-submit" type="submit">Sign in</button>
+      </form>
+      <p id="auth-error" class="error" role="alert"></p>
+      <button class="text-link" id="switch-auth" type="button">Create an account</button></div>
     </section>
-
-    <!-- Call to Action -->
-    <section class="py-5 bg-primary text-white">
-        <div class="container">
-            <div class="row justify-content-center">
-                <div class="col-lg-8 text-center">
-                    <h2 class="display-6 fw-bold mb-4">Ready to Get Started?</h2>
-                    <p class="lead mb-4">Join thousands of users who are already managing their tasks more efficiently.</p>
-                    <a href="register.html" class="btn btn-light btn-lg">
-                        <i class="fas fa-rocket me-2"></i>Start Your Journey
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="bg-dark text-white py-4">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-6">
-                    <h5><i class="fas fa-tasks me-2"></i>TaskManager</h5>
-                    <p class="text-muted">Organize your work, achieve your goals.</p>
-                </div>
-                <div class="col-md-6 text-md-end">
-                    <p class="text-muted mb-0">&copy; 2025 TaskManager. All rights reserved.</p>
-                </div>
-            </div>
-        </div>
-    </footer>
-
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    
-    <!-- Custom Scripts -->
-    <script src="scripts/api.js"></script>
-    <script src="scripts/auth.js"></script>
-    
-    <script>
-        // Check if user is already logged in
-        document.addEventListener('DOMContentLoaded', () => {
-            if (apiClient.isAuthenticated()) {
-                // Update navigation for logged in user
-                const navbarNav = document.querySelector('#navbarNav .navbar-nav');
-                const userInfo = apiClient.getUserInfo();
-                
-                if (userInfo) {
-                    navbarNav.innerHTML = `
-                        <li class="nav-item">
-                            <a class="nav-link" href="dashboard.html">Dashboard</a>
-                        </li>
-                        ${userInfo.roles.includes('ADMIN') ? '<li class="nav-item"><a class="nav-link" href="admin.html">Admin</a></li>' : ''}
-                        <li class="nav-item">
-                            <a class="nav-link" href="#" data-action="logout">Logout (${userInfo.username})</a>
-                        </li>
-                    `;
-                }
-            }
-        });
-    </script>
-</body>
-</html>
+  </main>
+  <div id="workspace" class="workspace" hidden>
+    <aside class="sidebar">
+      <div class="brand"><span class="logo">T</span> TaskFlow</div>
+      <nav aria-label="Workspace"><button class="nav-button selected" type="button" id="all-tasks">All tasks</button><button class="nav-button" type="button" id="my-tasks">My tasks</button><button class="nav-button" type="button" id="shared-tasks">Shared with me</button></nav>
+      <div class="account"><div class="avatar" aria-hidden="true" id="avatar">U</div><div><strong id="account-name"></strong><small>Personal workspace</small></div></div>
+      <button class="logout" type="button" id="signout">Sign out</button>
+    </aside>
+    <main class="board">
+      <header class="board-header"><div><p class="eyebrow">Workspace</p><h1>Tasks</h1><p class="muted">Organize and track your work.</p></div><button id="new-task" class="primary" type="button">+ New task</button></header>
+      <div class="stats" aria-label="Task summary"><div><span>Total tasks</span><strong id="total">0</strong></div><div><span>In progress</span><strong id="active">0</strong></div><div><span>Completed</span><strong id="complete">0</strong></div><div><span>Overdue</span><strong id="overdue">0</strong></div></div>
+      <div class="toolbar"><label class="search-label"><span>Search tasks</span><input type="search" id="search" placeholder="Title or description"></label><label><span>Priority</span><select id="priority-filter"><option value="">All priorities</option><option>HIGH</option><option>MEDIUM</option><option>LOW</option></select></label><button type="button" class="secondary" id="refresh">Refresh</button></div>
+      <div id="board-error" class="error" role="alert"></div><p id="board-status" class="status" role="status"></p>
+      <section id="columns" class="columns" aria-label="Task board"></section>
+    </main>
+  </div>
+  <dialog id="task-dialog"><form id="task-form"><div class="dialog-head"><h2 id="dialog-title">New task</h2><button type="button" class="secondary" id="close-dialog" aria-label="Close dialog">Close</button></div>
+    <label>Title<input id="task-title" maxlength="200" required></label>
+    <label>Description<textarea id="task-description" maxlength="255" rows="3"></textarea></label>
+    <div class="fields"><label>Priority<select id="task-priority"><option>LOW</option><option selected>MEDIUM</option><option>HIGH</option></select></label>
+    <label>Status<select id="task-status"><option value="PENDING">To do</option><option value="IN_PROGRESS">In progress</option><option value="COMPLETED">Completed</option></select></label></div>
+    <label>Due date<input type="date" id="task-date"></label>
+    <div id="share-section" hidden><label>Add collaborator by username<input id="collaborator" maxlength="32"></label><button type="button" class="secondary" id="share">Share task</button></div>
+    <p class="error" id="dialog-error" role="alert"></p><div class="dialog-actions"><button type="button" class="danger" id="delete-task" hidden>Delete task</button><button type="submit" class="primary" id="save-task">Save task</button></div>
+  </form></dialog>
+</body></html>

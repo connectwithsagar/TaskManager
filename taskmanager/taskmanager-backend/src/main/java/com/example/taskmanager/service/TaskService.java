@@ -1,7 +1,7 @@
 package com.example.taskmanager.service;
 
 import com.example.taskmanager.dto.TaskDto;
-import com.example.taskmanager.model.Task;
+import com.example.taskmanager.dto.TaskRequest;
 
 import java.util.List;
 
@@ -10,9 +10,9 @@ public interface TaskService {
 
     TaskDto getTaskByIdForUser(Long taskId, String username);
 
-    TaskDto createTask(Task task, String username);
+    TaskDto createTask(TaskRequest task, String username);
 
-    TaskDto updateTask(Long taskId, Task updatedTask, String username);
+    TaskDto updateTask(Long taskId, TaskRequest updatedTask, String username);
 
     void deleteTask(Long taskId, String username);
 

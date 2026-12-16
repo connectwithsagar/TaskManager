@@ -1,7 +1,8 @@
 package com.example.taskmanager.controller;
 
 import com.example.taskmanager.dto.TaskDto;
-import com.example.taskmanager.model.Task;
+import com.example.taskmanager.dto.TaskRequest;
+import jakarta.validation.Valid;
 import com.example.taskmanager.service.TaskService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -34,7 +35,7 @@ public class TaskController {
 
     @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @PostMapping
-    public ResponseEntity<TaskDto> createTask(@RequestBody Task task, Authentication authentication) {
+    public ResponseEntity<TaskDto> createTask(@Valid @RequestBody TaskRequest task, Authentication authentication) {
         String username = authentication.getName();
         return ResponseEntity.ok(taskService.createTask(task, username));
     }
@@ -42,13 +43,13 @@ public class TaskController {
     @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<TaskDto> updateTask(@PathVariable Long id,
-                                              @RequestBody Task updatedTask,
+                                              @Valid @RequestBody TaskRequest updatedTask,
                                               Authentication authentication) {
         String username = authentication.getName();
         return ResponseEntity.ok(taskService.updateTask(id, updatedTask, username));
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTask(@PathVariable Long id, Authentication authentication) {
         String username = authentication.getName();
